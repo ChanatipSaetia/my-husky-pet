@@ -1,4 +1,4 @@
-import { LINE } from './palette'
+import { LINE, OUTLINE_WIDTH } from './palette'
 
 interface FluffProps {
   /** shapes merged into one furry silhouette */
@@ -17,7 +17,7 @@ export function Fluff({ paths, fill, outlined = true }: FluffProps) {
   return (
     <g>
       {outlined && (
-        <g fill={LINE} stroke={LINE} strokeWidth={6} strokeLinejoin="round">
+        <g fill={LINE} stroke={LINE} strokeWidth={OUTLINE_WIDTH * 2} strokeLinejoin="round">
           {paths.map((d) => (
             <path key={d} d={d} />
           ))}

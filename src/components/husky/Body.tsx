@@ -1,63 +1,43 @@
 import { motion } from 'motion/react'
 import type { PartMotion } from './animations'
-import { Fluff } from './Fluff'
-import { FUR, FUR_DARK, SHADE, WHITE, fillBox, outline } from './palette'
-import { both, mirrorPath, spike } from './tufts'
+import { Highlight, Shadow } from './Defs'
+import { COAT, WHITE, fillBox, outline } from './palette'
+import { both, mirrorPath } from './tufts'
 
-/** Folded back leg seen from the front: a rounded haunch at each side. */
-const HAUNCH = 'M98 338 C88 300 104 262 140 258 C168 256 180 288 176 338 Z'
-const HAUNCH_SHADE = 'M108 280 C118 264 138 258 156 262 C140 266 122 274 110 290 Z'
+/** Folded back leg seen from the front: a chunky rounded haunch at each side. */
+const HAUNCH = 'M88 340 C76 296 94 254 136 250 C170 248 184 290 180 340 Z'
 
-/** Upright torso, a little narrower at the shoulders than at the haunches. */
-const TORSO = 'M148 200 C128 236 122 290 130 338 L270 338 C278 290 272 236 252 200 Z'
+/** Chunky puppy torso, sitting upright. */
+/** Chunky puppy torso; its top rises up behind the head as the neck, so the
+ * dark coat flows from the cheeks into the shoulders without a seam. */
+const TORSO = 'M148 142 C118 186 110 296 122 340 L278 340 C290 296 282 186 252 142 Z'
 
-/** Deep white chest with soft pointed tufts at its edges. */
-const CHEST = 'M166 206 C152 246 152 300 168 338 L232 338 C248 300 248 246 234 206 Z'
-const CHEST_TUFTS = both([
-  spike([160, 246], 125, 16, 14, -0.35),
-  spike([158, 284], 118, 14, 12, -0.35),
-])
-
-/** Neck ruff: a soft white collar under the jaw, with tufts hanging down. */
-const RUFF = 'M140 172 C136 206 160 222 200 224 C240 222 264 206 260 172 Z'
-const RUFF_TUFTS = [
-  ...both([
-    spike([148, 204], 118, 20, 24, 0.15),
-    spike([166, 216], 104, 20, 24, 0.15),
-    spike([184, 222], 95, 18, 22, 0.1),
-  ]),
-  spike([200, 224], 90, 18, 20, 0),
-]
+/** Deep white chest, reaching up under the chin so face and chest are one white bib. */
+const CHEST =
+  'M158 150 C144 192 150 244 146 274 C142 300 152 322 164 340 L236 340 C248 322 258 300 254 274 C250 244 256 192 242 150 Z'
 
 /**
- * Sitting husky seen from the front: haunches at the sides, an upright
- * grey torso and a deep white chest. (The ruff is separate, see Ruff.)
+ * Sitting puppy seen from the front: haunches at the sides, a chunky dark
+ * torso with the neck behind the head, and a deep white chest.
  * This whole group is what breathes.
  */
 export function Body({ motion: m }: { motion: PartMotion }) {
   return (
     <motion.g style={{ ...fillBox, originX: 0.5, originY: 1 }} animate={m.animate} transition={m.transition}>
       {[HAUNCH, mirrorPath(HAUNCH)].map((d) => (
-        <path key={d} d={d} fill={FUR} {...outline} />
+        <path key={d} d={d} fill={COAT} {...outline} />
       ))}
-      {[HAUNCH_SHADE, mirrorPath(HAUNCH_SHADE)].map((d) => (
-        <path key={d} d={d} fill={FUR_DARK} />
+      {/* soft light on top of the haunches */}
+      {both(['M112 272 C122 260 142 256 158 262 C146 272 128 280 116 290 Z']).map((d) => (
+        <Highlight key={d} d={d} opacity={0.18} />
       ))}
-      <path d={TORSO} fill={FUR} {...outline} />
-      <Fluff paths={[CHEST, ...CHEST_TUFTS]} fill={WHITE} outlined={false} />
-      <path d="M200 246 C192 262 192 284 198 300" stroke={SHADE} strokeWidth="4" fill="none" strokeLinecap="round" />
-    </motion.g>
-  )
-}
-
-/**
- * Neck ruff, drawn in front of the legs so a raised paw tucks in behind it.
- * Moves with the chest when breathing.
- */
-export function Ruff({ motion: m }: { motion: PartMotion }) {
-  return (
-    <motion.g animate={m.animate} transition={m.transition}>
-      <Fluff paths={[RUFF, ...RUFF_TUFTS]} fill={WHITE} />
+      <path d={TORSO} fill={COAT} {...outline} />
+      <Highlight d="M150 214 C140 236 136 260 136 280 L150 280 C152 256 158 232 166 214 Z" opacity={0.14} />
+      <path d={CHEST} fill={WHITE} />
+      {/* shading down the middle and sides of the chest */}
+      <Shadow d="M196 246 C188 266 188 296 196 320 L206 320 C212 296 212 266 206 246 Z" opacity={0.12} />
+      <Shadow d="M162 222 C152 250 154 290 166 330 L176 330 C168 290 166 250 172 222 Z" opacity={0.1} />
+      <Shadow d={mirrorPath('M162 222 C152 250 154 290 166 330 L176 330 C168 290 166 250 172 222 Z')} opacity={0.1} />
     </motion.g>
   )
 }

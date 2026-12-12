@@ -77,7 +77,7 @@ export function headMotion(i: MotionInput): PartMotion {
 export function tailMotion(i: MotionInput): PartMotion {
   const happy = i.petting || isInviting(i) || i.mood === 'celebrating'
   return {
-    animate: { rotate: happy ? [-7, 7] : [-2, 2] },
+    animate: { rotate: happy ? [-10, 8] : [-3, 3] },
     transition: {
       duration: happy ? 0.22 : i.mood === 'breathing' ? 3 : 1.8,
       repeat: Infinity,
@@ -146,15 +146,4 @@ export function eyeKind(i: MotionInput): EyeKind {
 /** The mouth only opens while the husky is actually making a sound. */
 export function mouthKind(i: MotionInput): MouthKind {
   return i.speaking ?? 'smile'
-}
-
-/** The neck ruff rises and falls with the chest when breathing. */
-export function ruffMotion(i: MotionInput): PartMotion {
-  if (i.mood === 'breathing') {
-    return { animate: { y: isInhaled(i.breathPhase) ? -9 : 0 }, transition: breathTransition(i) }
-  }
-  return {
-    animate: { y: [0, -2, 0] },
-    transition: { duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
-  }
 }

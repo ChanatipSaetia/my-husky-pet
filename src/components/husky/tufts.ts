@@ -30,24 +30,13 @@ export function spike(base: Pt, angle: number, length: number, width: number, be
 
 /** Mirror a path's x coordinates across the husky's centre line (x = 200). */
 export function mirrorPath(d: string): string {
+  if (/[a-z]/.test(d.replace(/e-?\d/g, ''))) {
+    throw new Error(`mirrorPath needs absolute path commands only: ${d}`)
+  }
   // Paths here are absolute "M/Q/C/L x y" pairs only, so every even number is an x.
   let i = 0
   return d.replace(/-?\d+(\.\d+)?/g, (num) => (i++ % 2 === 0 ? String(r1(400 - Number(num))) : num))
 }
-
-/**
- * Move a path's points toward the centre line (x = 200) by factor k.
- * Unlike a scale transform, outlines keep their thickness.
- */
-export function narrow(d: string, k: number): string {
-  let i = 0
-  return d.replace(/-?\d+(\.\d+)?/g, (num) =>
-    i++ % 2 === 0 ? String(r1(200 + (Number(num) - 200) * k)) : num,
-  )
-}
-
-/** Narrow a single x coordinate the same way. */
-export const narrowX = (x: number, k: number) => r1(200 + (x - 200) * k)
 
 /** The path plus its mirror image. */
 export const both = (paths: string[]) => [...paths, ...paths.map(mirrorPath)]
@@ -97,10 +86,15 @@ export function plumeSpike(
   side: 1 | -1,
   length: number,
   sweep = 35,
+  tuftWidth = 16,
+  /** where the tuft grows from, as a fraction of the half-width (0 = spine) */
+  baseFrac = 0.75,
+  /** curl of the tuft's tip (see spike) */
+  bend = 0,
 ): string {
   const c = bezier(spine, t)
   const n = normalAt(spine, t)
-  const w = width(t) * 0.75
+  const w = width(t) * baseFrac
   const base: Pt = [c[0] + n[0] * w * side, c[1] + n[1] * w * side]
   const outAngle = (Math.atan2(n[1] * side, n[0] * side) * 180) / Math.PI
   // lean the tuft toward the tip of the plume
@@ -108,5 +102,30 @@ export function plumeSpike(
   const b = bezier(spine, Math.min(1, t + 0.01))
   const along = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI
   const diff = ((along - outAngle + 540) % 360) - 180
-  return spike(base, outAngle + Math.sign(diff) * sweep, length, 16, 0)
+  return spike(base, outAngle + Math.sign(diff) * sweep, length, tuftWidth, bend * Math.sign(diff) * side)
+}
+
+/**
+ * A line running alongside the spine at `offset(t)` from it (for long, flowing
+ * fur strands that follow the curve of a tail).
+ */
+export function alongCurve(spine: Pt[], offset: (t: number) => number, t0: number, t1: number, steps = 16): string {
+  const pts: Pt[] = []
+  for (let i = 0; i <= steps; i++) {
+    const t = t0 + ((t1 - t0) * i) / steps
+    const c = bezier(spine, t)
+    const n = normalAt(spine, t)
+    const o = offset(t)
+    pts.push([c[0] + n[0] * o, c[1] + n[1] * o])
+  }
+  return `M${pts.map(pt).join(' L')}`
+}
+
+/** Small deterministic random numbers, so organic shapes look the same every load. */
+export function seeded(seed: number) {
+  let s = seed
+  return () => {
+    s = (s * 16807) % 2147483647
+    return (s - 1) / 2147483646
+  }
 }

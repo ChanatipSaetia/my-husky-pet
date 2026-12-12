@@ -1,24 +1,22 @@
 /** Shared colours and SVG helpers for every husky part. */
-export const FUR = '#7f8ea8' // grey coat
-export const FUR_DARK = '#5d6b84' // cap, saddle, goggle markings
-export const WHITE = '#fbfdff'
-export const SHADE = '#dfe6f0' // soft shading on white fur
-export const LINE = '#3f4b63'
-export const PINK = '#f6a8b8'
-export const EAR_INNER = '#f3e3ea'
-export const TONGUE = '#ef7f97'
-export const NOSE = '#262433'
-export const EYE_DARK = '#1c2a3d'
-export const IRIS = '#5b9bd8'
 
-/** How wide the head is (1 = original). Lower = slimmer face. */
-export const FACE_WIDTH = 0.8
+// Black-and-white coat with soft painted shading (gradients live in Defs.tsx).
+export const COAT = 'url(#husky-coat)'
+export const COAT_FLAT = '#3a3337' // for small details
+export const WHITE = '#fdfbf8' // warm white fur
+export const SHADE = '#d9d2dc' // soft shading on white fur
+export const LINE = '#2a2428' // thin outline
+export const PINK = '#f7a1a8'
+export const EAR_INNER = 'url(#husky-ear)'
+export const TONGUE = '#ee5a66'
+export const MOUTH_DARK = '#6b1f2a'
+export const NOSE = '#1d191c'
+export const EYE_DARK = '#16202e'
+export const IRIS = 'url(#husky-iris)'
 
-/** How far each eye moves toward the centre to fit the narrower face. */
-export const EYE_SHIFT = (233 - 200) * (1 - FACE_WIDTH)
-
-/** Outline used on every main shape, for the soft "sticker" look. */
-export const outline = { stroke: LINE, strokeWidth: 3, strokeLinejoin: 'round' as const }
+/** Thin outline: shapes are defined by colour and shading, not thick lines. */
+export const OUTLINE_WIDTH = 2
+export const outline = { stroke: LINE, strokeWidth: OUTLINE_WIDTH, strokeLinejoin: 'round' as const }
 
 /** Make transform origins relative to the shape itself (needed for SVG). */
 export const fillBox = { transformBox: 'fill-box' as const }

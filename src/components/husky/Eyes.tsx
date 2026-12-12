@@ -1,14 +1,32 @@
 import { motion } from 'motion/react'
 import type { EyeKind } from './animations'
-import { EYE_DARK, EYE_SHIFT, IRIS, LINE } from './palette'
+import { EYE_DARK, IRIS, LINE } from './palette'
+import { mirrorPath } from './tufts'
 
-/** Almond eye shapes: inner corner low, outer corner lifted (husky look). */
-const RIGHT_EYE = 'M216 134 Q228 113 253 122 Q243 143 216 134 Z'
-const LEFT_EYE = 'M184 134 Q172 113 147 122 Q157 143 184 134 Z'
+/** Big almond puppy eye (right eye; the left is its mirror image). */
+const RIGHT_EYE = 'M212 137 Q223 114 252 124 Q245 149 212 137 Z'
+const LEFT_EYE = mirrorPath(RIGHT_EYE)
+const RIGHT_CX = 231
+const LEFT_CX = 169
 
-/** Each eye is moved toward the centre to fit the narrower face. */
-const LEFT = `translate(${EYE_SHIFT} 0)`
-const RIGHT = `translate(${-EYE_SHIFT} 0)`
+/**
+ * Closed eye lines with a soft white edge underneath, so they stay visible
+ * on the dark mask around the eyes.
+ */
+function ClosedEyes({ left, right, width }: { left: string; right: string; width: number }) {
+  return (
+    <g strokeLinecap="round" fill="none">
+      <g stroke="#fdfbf8" strokeWidth={width + 5} opacity="0.9">
+        <path d={left} />
+        <path d={right} />
+      </g>
+      <g stroke={LINE} strokeWidth={width}>
+        <path d={left} />
+        <path d={right} />
+      </g>
+    </g>
+  )
+}
 
 function OpenEye({ id, d, cx }: { id: string; d: string; cx: number }) {
   return (
@@ -18,48 +36,36 @@ function OpenEye({ id, d, cx }: { id: string; d: string; cx: number }) {
       </clipPath>
       <path d={d} fill="white" />
       <g clipPath={`url(#${id})`}>
-        <circle cx={cx} cy="129" r="11.5" fill={IRIS} />
-        <circle cx={cx} cy="129" r="6" fill={EYE_DARK} />
-        <circle cx={cx - 4} cy="124" r="3.4" fill="white" />
-        <circle cx={cx + 4} cy="133" r="1.6" fill="white" opacity="0.9" />
+        <circle cx={cx} cy="131" r="13" fill={IRIS} />
+        <circle cx={cx} cy="131" r="6.5" fill={EYE_DARK} />
+        <circle cx={cx - 4.5} cy="125.5" r="4" fill="white" />
+        <circle cx={cx + 4.5} cy="135.5" r="1.8" fill="white" opacity="0.9" />
       </g>
-      <path d={d} fill="none" stroke={EYE_DARK} strokeWidth="3" strokeLinejoin="round" />
+      <path d={d} fill="none" stroke={EYE_DARK} strokeWidth="2.5" strokeLinejoin="round" />
     </g>
   )
 }
 
 export function Eyes({ kind }: { kind: EyeKind }) {
+  let inner
   if (kind === 'happy') {
     // smiling eyes: ^ ^ following the almond slant
-    return (
-      <g stroke={LINE} strokeWidth="5" strokeLinecap="round" fill="none">
-        <path d="M150 127 Q166 112 182 131" transform={LEFT} />
-        <path d="M218 131 Q234 112 250 127" transform={RIGHT} />
-      </g>
-    )
-  }
-  if (kind === 'calm') {
+    inner = <ClosedEyes left="M150 130 Q168 114 186 134" right="M214 134 Q232 114 250 130" width={4.5} />
+  } else if (kind === 'calm') {
     // peaceful closed eyes
-    return (
-      <g stroke={LINE} strokeWidth="4.5" strokeLinecap="round" fill="none">
-        <path d="M149 123 Q164 138 183 131" transform={LEFT} />
-        <path d="M217 131 Q236 138 251 123" transform={RIGHT} />
-      </g>
+    inner = <ClosedEyes left="M149 127 Q166 142 187 135" right="M213 135 Q234 142 251 127" width={4} />
+  } else {
+    // open blue eyes with a slow blink
+    inner = (
+      <motion.g
+        style={{ transformBox: 'fill-box', originY: 0.5 }}
+        animate={{ scaleY: [1, 1, 0.1, 1] }}
+        transition={{ duration: 4.5, times: [0, 0.92, 0.96, 1], repeat: Infinity }}
+      >
+        <OpenEye id="husky-eye-l" d={LEFT_EYE} cx={LEFT_CX} />
+        <OpenEye id="husky-eye-r" d={RIGHT_EYE} cx={RIGHT_CX} />
+      </motion.g>
     )
   }
-  // open blue eyes with a slow blink
-  return (
-    <motion.g
-      style={{ transformBox: 'fill-box', originY: 0.5 }}
-      animate={{ scaleY: [1, 1, 0.1, 1] }}
-      transition={{ duration: 4.5, times: [0, 0.92, 0.96, 1], repeat: Infinity }}
-    >
-      <g transform={LEFT}>
-        <OpenEye id="husky-eye-l" d={LEFT_EYE} cx={167} />
-      </g>
-      <g transform={RIGHT}>
-        <OpenEye id="husky-eye-r" d={RIGHT_EYE} cx={233} />
-      </g>
-    </motion.g>
-  )
+  return inner
 }

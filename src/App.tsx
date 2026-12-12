@@ -257,7 +257,7 @@ export default function App() {
         {/* husky + breathing glow */}
         <div
           data-testid="husky"
-          className="relative aspect-[400/372] w-[min(92vw,540px,calc((100vh-250px)*1.075))] cursor-pointer touch-none"
+          className="relative aspect-[432/408] w-[min(92vw,560px,calc((100vh-250px)*1.06))] cursor-pointer touch-none"
           onPointerMove={handlePointerMove}
           onPointerLeave={() => (lastPoint.current = null)}
           onPointerUp={handlePointerUp}
