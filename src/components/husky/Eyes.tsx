@@ -1,10 +1,14 @@
 import { motion } from 'motion/react'
 import type { EyeKind } from './animations'
-import { EYE_DARK, IRIS, LINE } from './palette'
+import { EYE_DARK, EYE_SHIFT, IRIS, LINE } from './palette'
 
 /** Almond eye shapes: inner corner low, outer corner lifted (husky look). */
 const RIGHT_EYE = 'M216 134 Q228 113 253 122 Q243 143 216 134 Z'
 const LEFT_EYE = 'M184 134 Q172 113 147 122 Q157 143 184 134 Z'
+
+/** Each eye is moved toward the centre to fit the narrower face. */
+const LEFT = `translate(${EYE_SHIFT} 0)`
+const RIGHT = `translate(${-EYE_SHIFT} 0)`
 
 function OpenEye({ id, d, cx }: { id: string; d: string; cx: number }) {
   return (
@@ -29,8 +33,8 @@ export function Eyes({ kind }: { kind: EyeKind }) {
     // smiling eyes: ^ ^ following the almond slant
     return (
       <g stroke={LINE} strokeWidth="5" strokeLinecap="round" fill="none">
-        <path d="M150 127 Q166 112 182 131" />
-        <path d="M218 131 Q234 112 250 127" />
+        <path d="M150 127 Q166 112 182 131" transform={LEFT} />
+        <path d="M218 131 Q234 112 250 127" transform={RIGHT} />
       </g>
     )
   }
@@ -38,8 +42,8 @@ export function Eyes({ kind }: { kind: EyeKind }) {
     // peaceful closed eyes
     return (
       <g stroke={LINE} strokeWidth="4.5" strokeLinecap="round" fill="none">
-        <path d="M149 123 Q164 138 183 131" />
-        <path d="M217 131 Q236 138 251 123" />
+        <path d="M149 123 Q164 138 183 131" transform={LEFT} />
+        <path d="M217 131 Q236 138 251 123" transform={RIGHT} />
       </g>
     )
   }
@@ -50,8 +54,12 @@ export function Eyes({ kind }: { kind: EyeKind }) {
       animate={{ scaleY: [1, 1, 0.1, 1] }}
       transition={{ duration: 4.5, times: [0, 0.92, 0.96, 1], repeat: Infinity }}
     >
-      <OpenEye id="husky-eye-l" d={LEFT_EYE} cx={167} />
-      <OpenEye id="husky-eye-r" d={RIGHT_EYE} cx={233} />
+      <g transform={LEFT}>
+        <OpenEye id="husky-eye-l" d={LEFT_EYE} cx={167} />
+      </g>
+      <g transform={RIGHT}>
+        <OpenEye id="husky-eye-r" d={RIGHT_EYE} cx={233} />
+      </g>
     </motion.g>
   )
 }

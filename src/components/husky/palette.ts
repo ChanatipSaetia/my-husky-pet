@@ -11,6 +11,12 @@ export const NOSE = '#262433'
 export const EYE_DARK = '#1c2a3d'
 export const IRIS = '#5b9bd8'
 
+/** How wide the head is (1 = original). Lower = slimmer face. */
+export const FACE_WIDTH = 0.8
+
+/** How far each eye moves toward the centre to fit the narrower face. */
+export const EYE_SHIFT = (233 - 200) * (1 - FACE_WIDTH)
+
 /** Outline used on every main shape, for the soft "sticker" look. */
 export const outline = { stroke: LINE, strokeWidth: 3, strokeLinejoin: 'round' as const }
 

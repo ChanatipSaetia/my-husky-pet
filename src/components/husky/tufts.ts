@@ -35,6 +35,20 @@ export function mirrorPath(d: string): string {
   return d.replace(/-?\d+(\.\d+)?/g, (num) => (i++ % 2 === 0 ? String(r1(400 - Number(num))) : num))
 }
 
+/**
+ * Move a path's points toward the centre line (x = 200) by factor k.
+ * Unlike a scale transform, outlines keep their thickness.
+ */
+export function narrow(d: string, k: number): string {
+  let i = 0
+  return d.replace(/-?\d+(\.\d+)?/g, (num) =>
+    i++ % 2 === 0 ? String(r1(200 + (Number(num) - 200) * k)) : num,
+  )
+}
+
+/** Narrow a single x coordinate the same way. */
+export const narrowX = (x: number, k: number) => r1(200 + (x - 200) * k)
+
 /** The path plus its mirror image. */
 export const both = (paths: string[]) => [...paths, ...paths.map(mirrorPath)]
 
