@@ -39,14 +39,14 @@ present moment — the way being with a dog does.
 
 ## User flow
 
-1. **The husky is there.** On open, a cute husky is lying in a quiet, soft snowy scene,
+1. **The husky is there.** On open, a cute husky is sitting in a quiet, soft snowy scene (facing me, fluffy tail curled around its front paws),
    breathing slowly. Nothing to do.
 2. **Breathe with it.** The session **starts when I tap or pet the husky** (it joyfully
    invites me first; it never starts on its own). The husky breathes in the **4-7-8** pattern: in 4s, hold 7s,
    out 8s (19s per breath). A session is **6 breaths (~2 minutes)**, and the husky does
    every breath with me. A subtle "in… hold… out…" hint is shown. I can stop at any time.
    **After the 6th breath**, the husky celebrates a little (happy wiggle + "awoo"), then
-   lies down and rests with me.
+   settles down and rests with me.
 3. **Pet it.** Stroke the husky with finger (touch) or mouse. It leans in, relaxes,
    wags its tail. The **first touch** triggers a happy little **"awoo"** (this also
    unlocks browser audio).
