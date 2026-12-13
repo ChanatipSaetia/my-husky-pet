@@ -35,6 +35,8 @@ export interface MotionInput {
   phaseDuration: number
   /** current touch (pressed, or a tap that is still playing); null = not touched */
   touch: TouchInfo | null
+  /** I pressed "Let's play": it runs a lap */
+  playing: boolean
   /** a mouse is over the husky without pressing */
   hovering: boolean
   /** where the pointer is, relative to the face */

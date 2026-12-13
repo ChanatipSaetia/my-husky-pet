@@ -9,6 +9,8 @@ export const PRIORITY = {
   inviting: 20,
   notice: 25,
   breathing: 30,
+  /** "Let's play" button: a lap of zoomies */
+  play: 35,
   /** generic "being touched" */
   petting: 40,
   /** depends on how I touch (stroke, hold, rub) */

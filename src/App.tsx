@@ -14,7 +14,7 @@ import {
   stopMusic,
   unlockAudio,
 } from './audio/sound'
-import { Husky, useHuskyActions, type HuskyMood } from './components/husky'
+import { Husky, RUN_SECONDS, useHuskyActions, type HuskyMood } from './components/husky'
 import { SnowScene } from './components/SnowScene'
 import {
   PHASE_SECONDS,
@@ -47,6 +47,8 @@ export default function App() {
   const [restInvite, setRestInvite] = useState(false)
   const [speaking, setSpeaking] = useState<VoiceMouth | null>(null)
 
+  /** "Let's play" pressed: the husky runs a lap */
+  const [playing, setPlaying] = useState(false)
   /** rotates the invitation the husky uses */
   const [inviteSeed, setInviteSeed] = useState(() => Math.floor(Math.random() * 1000))
 
@@ -158,6 +160,12 @@ export default function App() {
     return () => window.clearInterval(t)
   }, [holding])
 
+  const play = () => {
+    unlockAudio()
+    setPlaying(true)
+    window.setTimeout(() => setPlaying(false), RUN_SECONDS * 1000 + 300)
+  }
+
   const toggleMusic = () => {
     unlockAudio()
     if (music) stopMusic()
@@ -201,6 +209,7 @@ export default function App() {
     breathPhase: phase,
     phaseDuration,
     touch: gesture.touch,
+    playing,
     hovering: gesture.hovering,
     look: gesture.look,
     speaking,
@@ -353,16 +362,26 @@ export default function App() {
             </>
           )}
 
-          {stage === 'rested' && card === 'hidden' && (
-            <motion.button
-              type="button"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              onClick={beginBreathing}
-              className="rounded-full bg-white/80 px-5 py-2.5 font-semibold shadow-sm"
-            >
-              Breathe with me again 🐾
-            </motion.button>
+          {(stage === 'welcome' || (stage === 'rested' && card === 'hidden')) && (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-wrap justify-center gap-2">
+              {stage === 'rested' && (
+                <button
+                  type="button"
+                  onClick={beginBreathing}
+                  className="rounded-full bg-white/80 px-5 py-2.5 font-semibold shadow-sm"
+                >
+                  Breathe with me again 🐾
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={play}
+                disabled={playing}
+                className="rounded-full bg-white/60 px-5 py-2.5 font-semibold shadow-sm transition disabled:opacity-50"
+              >
+                Let's play ❄️
+              </button>
+            </motion.div>
           )}
 
           <AnimatePresence>

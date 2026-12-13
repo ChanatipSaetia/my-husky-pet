@@ -6,8 +6,10 @@ import { Resting } from './base/Resting'
 import { Notice } from './hover/Notice'
 import { Bounce } from './invite/Bounce'
 import { HeadTiltWoo } from './invite/HeadTiltWoo'
+import { HopRun } from './invite/HopRun'
 import { PawLift } from './invite/PawLift'
 import { PlayBow } from './invite/PlayBow'
+import { PlayRun } from './invite/PlayRun'
 import { BellyWiggle } from './touch/BellyWiggle'
 import { Boop } from './touch/Boop'
 import { ChinRub } from './touch/ChinRub'
@@ -36,6 +38,9 @@ const ACTIONS: HuskyAction[] = [
   new PlayBow(),
   new HeadTiltWoo(),
   new Bounce(),
+  new HopRun(),
+  // "Let's play" button
+  new PlayRun(),
   // a mouse over the husky
   new Notice(),
   // being touched: generic, then by gesture, then by body part

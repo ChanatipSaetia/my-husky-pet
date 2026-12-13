@@ -63,7 +63,8 @@ Parts: `root` (whole husky), `body`, `head`, `earL`, `earR`, `tail`, `leg`, `pad
 | Layer | Actions |
 | --- | --- |
 | Moods | Idle, Resting, Breathing, Celebrating |
-| Invite (group) | PawLift, PlayBow, HeadTiltWoo, Bounce |
+| Invite (group) | PawLift, PlayBow, HeadTiltWoo, Bounce, HopRun (bouncy run out left, across, back) |
+| "Let's play" button | PlayRun (subclass of HopRun: one lap, above the moods) |
 | Hover | Notice (eyes + head follow the cursor, ears perk) |
 | Touch, generic | Petting |
 | By gesture | Melt (slow stroke; deeper after 3 s), Nuzzle (hold), PlayfulWiggle (fast rub) |

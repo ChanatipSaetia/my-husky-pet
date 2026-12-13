@@ -28,7 +28,18 @@ export function Husky({ pose }: HuskyProps) {
     >
       <Defs />
       {/* soft shadow on the snow */}
-      <ellipse cx="200" cy="352" rx="170" ry="15" fill="#9fb1c8" opacity="0.5" filter="url(#husky-soft-sm)" />
+      {/* (it follows the husky sideways when it runs, but stays on the ground) */}
+      <motion.ellipse
+        cx="200"
+        cy="352"
+        rx="170"
+        ry="15"
+        fill="#9fb1c8"
+        opacity="0.5"
+        filter="url(#husky-soft-sm)"
+        animate={{ x: pose.root.animate.x ?? 0 }}
+        transition={pose.root.transition}
+      />
 
       {/* the whole husky: hops and wiggles from where it sits */}
       <motion.g style={{ ...fillBox, originX: 0.5, originY: 1 }} animate={pose.root.animate} transition={pose.root.transition}>
