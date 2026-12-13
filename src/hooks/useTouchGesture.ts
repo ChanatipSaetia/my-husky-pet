@@ -42,8 +42,15 @@ const FAST = 1.3
 const SLOW = 0.8
 /** The reaction lingers this long after letting go of a stroke or hold. */
 const LINGER_MS = 600
+/**
+ * Moving onto another body part only counts after staying on it this long,
+ * so a fast sweep across the husky doesn't flip its reaction every frame.
+ */
+const ZONE_SETTLE_MS = 180
 
 interface Press {
+  /** button or finger down; false = a mouse just moving over the husky */
+  pressed: boolean
   startX: number
   startY: number
   startT: number
@@ -55,6 +62,9 @@ interface Press {
   speed: number
   gesture: Gesture | null
   zone: Zone
+  /** a body part the pointer has moved onto, and since when (not counted yet) */
+  nextZone: Zone | null
+  nextSince: number
   long: boolean
 }
 
@@ -62,9 +72,10 @@ const sameTouch = (a: TouchInfo | null, b: TouchInfo | null) =>
   a === b || (a !== null && b !== null && a.zone === b.zone && a.gesture === b.gesture && a.long === b.long)
 
 /**
- * Pointer handling for the husky: works out where it is touched (zone), how
- * (tap, hold, slow stroke, fast rub) and where a mouse hovers, the same way
- * for touch and mouse. A mouse only pets while its button is pressed.
+ * Pointer handling for the husky: works out where it is touched (zone) and
+ * how (tap, hold, slow stroke, fast rub), the same way for touch and mouse.
+ * Moving a mouse over the husky strokes it, just like dragging a finger;
+ * a resting mouse is just watched.
  */
 export function useTouchGesture(callbacks: Callbacks) {
   const [touch, setTouchState] = useState<TouchInfo | null>(null)
@@ -130,6 +141,7 @@ export function useTouchGesture(callbacks: Callbacks) {
     const { box, svg } = locate(e)
     const now = performance.now()
     const p: Press = {
+      pressed: true,
       startX: box.x,
       startY: box.y,
       startT: now,
@@ -140,6 +152,8 @@ export function useTouchGesture(callbacks: Callbacks) {
       speed: 0,
       gesture: null,
       zone: zoneAt(svg),
+      nextZone: null,
+      nextSince: 0,
       long: false,
     }
     press.current = p
@@ -153,18 +167,47 @@ export function useTouchGesture(callbacks: Callbacks) {
     cb.current.onPress?.(box)
   }
 
+  /** A mouse moving over the husky without pressing strokes it, just like touching. */
+  const startHover = (box: BoxPoint, svg: ReturnType<typeof locate>['svg']): Press => {
+    const now = performance.now()
+    const p: Press = {
+      pressed: false,
+      startX: box.x,
+      startY: box.y,
+      startT: now,
+      lastX: box.x,
+      lastY: box.y,
+      lastT: now,
+      moved: false,
+      speed: 0,
+      gesture: null,
+      zone: zoneAt(svg),
+      nextZone: null,
+      nextSince: 0,
+      long: false,
+    }
+    press.current = p
+    clear('end')
+    setSeed((s) => s + 1)
+    return p
+  }
+
+  /** The stroke is over: the reaction lingers a moment, then stops. */
+  const finish = () => {
+    press.current = null
+    clear('hold', 'long', 'still', 'end')
+    timers.current.end = window.setTimeout(() => setTouch(null), LINGER_MS)
+  }
+
   const onPointerMove = (e: PointerEvent<HTMLElement>) => {
     const { box, svg, width } = locate(e)
-    const p = press.current
-    if (!p) {
-      // a mouse moving over the husky without pressing: it notices me
-      if (e.pointerType === 'mouse') {
-        setHovering(true)
-        setLook(lookAt(svg))
-      }
-      return
-    }
     setLook(lookAt(svg))
+    let p = press.current
+    if (!p) {
+      if (e.pointerType !== 'mouse') return
+      setHovering(true)
+      p = startHover(box, svg)
+    }
     const now = performance.now()
     if (!p.moved && Math.hypot(box.x - p.startX, box.y - p.startY) > MOVE_PX) {
       p.moved = true
@@ -187,13 +230,23 @@ export function useTouchGesture(callbacks: Callbacks) {
       p.long = false
       startLongTimer(p)
     }
-    p.zone = zoneAt(svg)
+    const here = zoneAt(svg)
+    if (here === p.zone) p.nextZone = null
+    else if (here !== p.nextZone) {
+      p.nextZone = here
+      p.nextSince = now
+    } else if (now - p.nextSince >= ZONE_SETTLE_MS) {
+      p.zone = here
+      p.nextZone = null
+    }
     show(p)
 
-    // stopped moving but still pressing: becomes a hold
+    // stopped moving: still pressing becomes a hold; a hovering mouse just watches
     clear('still')
     timers.current.still = window.setTimeout(() => {
-      if (press.current === p) becomeHold(p)
+      if (press.current !== p) return
+      if (p.pressed) becomeHold(p)
+      else finish()
     }, STILL_MS)
 
     cb.current.onPetMove?.(p.gesture, box)
@@ -201,7 +254,7 @@ export function useTouchGesture(callbacks: Callbacks) {
 
   const end = (e: PointerEvent<HTMLElement>, cancelled: boolean) => {
     const p = press.current
-    if (!p) return
+    if (!p?.pressed) return
     press.current = null
     clear('hold', 'long', 'still', 'end')
     const { box } = locate(e)
@@ -222,6 +275,7 @@ export function useTouchGesture(callbacks: Callbacks) {
   const onPointerLeave = (e: PointerEvent<HTMLElement>) => {
     if (e.pointerType !== 'mouse') return
     setHovering(false)
+    if (press.current && !press.current.pressed) finish()
     if (!press.current) setLook({ x: 0, y: 0 })
   }
 

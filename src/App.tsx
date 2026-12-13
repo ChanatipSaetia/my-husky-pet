@@ -143,12 +143,12 @@ export default function App() {
         spawnHeart(p.x, p.y)
       }
     },
+    // the first touch gets a happy awoo (and unlocks sound)
     onRelease: () => {
       if (!greeted.current) {
         greeted.current = true
         playAwoo()
       }
-      if (stage === 'welcome') beginBreathing()
     },
   })
   const holding = gesture.touch?.gesture === 'hold'
@@ -275,7 +275,7 @@ export default function App() {
             ) : (
               <motion.div key="welcome" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                 <div className="text-2xl font-semibold sm:text-3xl">Hi! I'm so happy you're here</div>
-                <div className="mt-1 text-base text-ink/60">Tap me, let's breathe together 🐾</div>
+                <div className="mt-1 text-base text-ink/60">Pet me, or let's breathe together 🐾</div>
               </motion.div>
             )}
           </AnimatePresence>
@@ -364,15 +364,13 @@ export default function App() {
 
           {(stage === 'welcome' || (stage === 'rested' && card === 'hidden')) && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-wrap justify-center gap-2">
-              {stage === 'rested' && (
-                <button
-                  type="button"
-                  onClick={beginBreathing}
-                  className="rounded-full bg-white/80 px-5 py-2.5 font-semibold shadow-sm"
-                >
-                  Breathe with me again 🐾
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={beginBreathing}
+                className="rounded-full bg-white/80 px-5 py-2.5 font-semibold shadow-sm"
+              >
+                {stage === 'rested' ? 'Breathe with me again 🐾' : 'Breathe with me 🐾'}
+              </button>
               <button
                 type="button"
                 onClick={play}

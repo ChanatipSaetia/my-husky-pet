@@ -41,14 +41,15 @@ present moment — the way being with a dog does.
 
 1. **The husky is there.** On open, a cute husky is sitting in a quiet, soft snowy scene (facing me, fluffy tail curled around its front paws),
    breathing slowly. Nothing to do.
-2. **Breathe with it.** The session **starts when I tap or pet the husky** (it joyfully
-   invites me first; it never starts on its own). The husky breathes in the **4-7-8** pattern: in 4s, hold 7s,
+2. **Breathe with it.** The session **starts with the "Breathe with me" button** (the husky
+   joyfully invites me first; it never starts on its own; touching the husky only pets it). The husky breathes in the **4-7-8** pattern: in 4s, hold 7s,
    out 8s (19s per breath). A session is **6 breaths (~2 minutes)**, and the husky does
    every breath with me. A subtle "in… hold… out…" hint is shown. I can stop at any time.
    **After the 6th breath**, the husky celebrates a little (happy wiggle + "awoo"), then
    settles down and rests with me.
-3. **Pet it.** Stroke the husky with finger (touch) or mouse. It leans in, relaxes,
-   wags its tail. The **first touch** triggers a happy little **"awoo"** (this also
+3. **Pet it.** Stroke the husky with a finger, or just move the mouse over it. Blue hearts
+   float up, it makes happy sounds, and it reacts to where and how I pet it (leans in,
+   relaxes, wags its tail). The **first touch** triggers a happy little **"awoo"** (this also
    unlocks browser audio).
 4. **Gentle nudge.** After the breathing session ends (after the celebration), an
    optional, dismissible card appears:

@@ -17,7 +17,9 @@ and more ways to invite me to play. It keeps v1's rules: always joyful, never sa
 | Gestures | Quick tap/boop, slow long stroke, press and hold still, fast rubbing |
 | New invitations | Play bow, head-tilt "woo?", bounce/hop (plus the existing paw lift) |
 | Belly flop (lying on its back) | **Later.** A belly rub gets a happy wiggle and melting eyes for now |
-| Mouse | **Hover = notice** (eyes/head follow the cursor, ears perk up, gentle wag); **click-drag = pet**; click = tap; holding the button = press-and-hold. Same as touch |
+| Mouse | **Moving over the husky = petting** (like v1: hearts, happy sounds, same zone/gesture reactions as touch); a resting mouse = notice (eyes follow); click = tap; holding the button = press-and-hold. *(Changed 2026-12-13 from "hover = notice, drag = pet".)* |
+| While petted | Invitations (and the run) pause; touch reactions never move the whole husky; a new body part counts after ~0.2 s on it. *(Added 2026-12-13.)* |
+| Starting the breathing session | **"Breathe with me" button** (tapping the husky only pets it). *(Added 2026-12-13.)* |
 | During the breathing session | **Only soft reactions** (eyes close, lean in, gentle tail). No bounces, wiggles or yips |
 
 ## Architecture: `animations/` folder with a parent class

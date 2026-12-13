@@ -17,6 +17,6 @@ export class PlayRun extends HopRun {
   }
 
   override matches(i: MotionInput) {
-    return i.playing && i.mood !== 'breathing'
+    return i.playing && i.mood !== 'breathing' && i.touch === null
   }
 }

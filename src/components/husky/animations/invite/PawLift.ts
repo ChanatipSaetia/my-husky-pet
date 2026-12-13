@@ -12,7 +12,8 @@ export class PawLift extends HuskyAction {
   override readonly group = 'invite'
 
   matches(i: MotionInput) {
-    return i.mood === 'inviting'
+    // stops to enjoy it while I'm touching it
+    return i.mood === 'inviting' && i.touch === null
   }
 
   pose(): Partial<HuskyPose> {
