@@ -1,6 +1,6 @@
 import type { Transition } from 'motion/react'
 import { playYip } from '../../../../audio/sound'
-import { HAPPY_TAIL, PRIORITY, earsBack, pawLift } from '../shared'
+import { HAPPY_TAIL, PRIORITY, beingHandled, earsBack, pawLift } from '../shared'
 import { HuskyAction } from '../HuskyAction'
 import type { HuskyPose, MotionInput } from '../types'
 
@@ -15,7 +15,7 @@ export class Bounce extends HuskyAction {
 
   matches(i: MotionInput) {
     // stops to enjoy it while I'm touching it
-    return i.mood === 'inviting' && i.touch === null
+    return i.mood === 'inviting' && !beingHandled(i)
   }
 
   pose(): Partial<HuskyPose> {

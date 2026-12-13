@@ -13,6 +13,7 @@ export type {
   MouthKind,
   PartMotion,
   PartName,
+  Pointer,
   TouchInfo,
   Zone,
 } from './types'

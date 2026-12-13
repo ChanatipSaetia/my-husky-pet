@@ -212,6 +212,7 @@ export default function App() {
     playing,
     hovering: gesture.hovering,
     look: gesture.look,
+    pointer: gesture.pointer,
     speaking,
     seeds: { tap: gesture.seed, invite: inviteSeed },
   })

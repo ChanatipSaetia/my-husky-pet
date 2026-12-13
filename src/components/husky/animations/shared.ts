@@ -17,6 +17,8 @@ export const PRIORITY = {
   gesture: 42,
   /** depends on where I touch */
   zone: 44,
+  /** a paw following my hand */
+  pawReach: 45,
   /** short reactions to a tap */
   tap: 46,
   /** boop on the nose: wins over the other tap reactions */
@@ -34,6 +36,9 @@ export const breathTransition = (i: MotionInput): Transition => ({
   duration: i.breathPhase === 'hold' ? 0.3 : i.phaseDuration,
   ease: 'easeInOut',
 })
+
+/** I'm touching or petting it, or my hand is on a paw: it stops what it's doing for me. */
+export const beingHandled = (i: MotionInput) => i.touch !== null || i.pointer?.zone === 'paw'
 
 /** Pressed and moving or holding (not a tap). */
 export const isPetting = (i: MotionInput) => i.touch !== null && i.touch.gesture !== 'tap'

@@ -22,6 +22,13 @@ export interface PartMotion {
   transition: Transition
 }
 
+/** The pointer over the husky, in the drawing's own (SVG) units, and the body part under it. */
+export interface Pointer {
+  x: number
+  y: number
+  zone: Zone
+}
+
 /** A point relative to the husky's face, each axis -1..1. */
 export interface Look {
   x: number
@@ -41,6 +48,8 @@ export interface MotionInput {
   hovering: boolean
   /** where the pointer is, relative to the face */
   look: Look
+  /** the pointer over the husky (pressed or hovering), in SVG units; null = not over it */
+  pointer: Pointer | null
   /** mouth shape while a sound is playing; null = mouth closed */
   speaking: MouthKind | null
   /**
@@ -62,8 +71,10 @@ export interface HuskyPose {
   tail: PartMotion
   /** the front leg that lifts (begging, shaking hands) */
   leg: PartMotion
-  /** the other front leg (steps when running) */
+  /** the other front leg (steps when running, lifts too) */
   leg2: PartMotion
+  /** paw pads on the other front leg */
+  pads2: PartMotion
   /** paw pads on the lifted leg: visible only while it is up */
   pads: PartMotion
   /** the right hind paw (thumps when scratched just right) */

@@ -19,6 +19,7 @@ import { HeadBob } from './touch/HeadBob'
 import { HeadScratch } from './touch/HeadScratch'
 import { Melt } from './touch/Melt'
 import { Nuzzle } from './touch/Nuzzle'
+import { PawReach } from './touch/PawReach'
 import { PawShake } from './touch/PawShake'
 import { Petting } from './touch/Petting'
 import { PlayfulWiggle } from './touch/PlayfulWiggle'
@@ -52,6 +53,7 @@ const ACTIONS: HuskyAction[] = [
   new ChinRub(),
   new BellyWiggle(),
   new PawShake(),
+  new PawReach(),
   new TailLook(),
   // tap reactions (group "tap": one per tap)
   new Boop(),

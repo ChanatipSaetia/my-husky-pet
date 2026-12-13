@@ -1,6 +1,6 @@
 import type { Transition } from 'motion/react'
 import { HuskyAction } from '../HuskyAction'
-import { HAPPY_TAIL, PRIORITY, pawLift } from '../shared'
+import { HAPPY_TAIL, PRIORITY, beingHandled, pawLift } from '../shared'
 import type { HuskyPose, MotionInput } from '../types'
 
 const CYCLE: Transition = { duration: 3, ease: 'easeInOut', repeat: Infinity, repeatDelay: 1.5 }
@@ -13,7 +13,7 @@ export class PawLift extends HuskyAction {
 
   matches(i: MotionInput) {
     // stops to enjoy it while I'm touching it
-    return i.mood === 'inviting' && i.touch === null
+    return i.mood === 'inviting' && !beingHandled(i)
   }
 
   pose(): Partial<HuskyPose> {

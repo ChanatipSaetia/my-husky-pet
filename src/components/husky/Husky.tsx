@@ -3,7 +3,7 @@ import type { HuskyPose } from './animations'
 import { Body } from './Body'
 import { Head } from './Head'
 import { Defs } from './Defs'
-import { FrontLeg, HindPaw, RaisedFrontLeg } from './Legs'
+import { HindPaw, RaisedFrontLeg } from './Legs'
 import { fillBox } from './palette'
 import { Tail } from './Tail'
 
@@ -48,9 +48,7 @@ export function Husky({ pose }: HuskyProps) {
         <Body motion={pose.body} />
         <HindPaw cx={118} motion={pose.hind2} />
         <HindPaw cx={282} motion={pose.hind} />
-        <motion.g style={{ ...fillBox, originX: 0.5, originY: 0 }} animate={pose.leg2.animate} transition={pose.leg2.transition}>
-          <FrontLeg cx={222} />
-        </motion.g>
+        <RaisedFrontLeg cx={222} motion={pose.leg2} pads={pose.pads2} />
         <RaisedFrontLeg cx={178} motion={pose.leg} pads={pose.pads} />
         {/* head sits a little low, nestled into the ruff */}
         <g transform={`translate(0 ${HEAD_DROP})`}>

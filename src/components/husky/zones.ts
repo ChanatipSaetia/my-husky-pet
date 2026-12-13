@@ -24,12 +24,14 @@ const inEllipse = (p: SvgPoint, cx: number, cy: number, rx: number, ry: number) 
  * Which body part is at this point (SVG coordinates, sitting pose).
  * Checked from the most specific (nose) to the most general (body).
  */
-export function zoneAt(p: SvgPoint): Zone {
+export function zoneAt(p: SvgPoint, current?: Zone | null): Zone {
+  // once on a paw, it stays the paw while my hand moves up (the paw follows it)
+  if (current === 'paw' && p.y >= 225 && p.x > 140 && p.x < 260) return 'paw'
   if (inEllipse(p, 200, 121, 26, 18)) return 'nose'
   if (p.x > 284 && p.y > 175) return 'tail'
   if (p.y < 140 && p.x > 100 && p.x < 300) return 'head'
   if (p.y < 215 && p.x > 130 && p.x < 270) return 'chin'
-  if (p.y >= 290 && p.x > 148 && p.x < 252) return 'paw'
+  if (p.y >= 282 && p.x > 148 && p.x < 252) return 'paw'
   if (p.y >= 205 && p.x > 140 && p.x < 260) return 'chest'
   return 'body'
 }

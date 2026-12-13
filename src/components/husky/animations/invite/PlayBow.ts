@@ -1,7 +1,7 @@
 import type { Transition } from 'motion/react'
 import { playYip } from '../../../../audio/sound'
 import { HuskyAction } from '../HuskyAction'
-import { PRIORITY, earsPerked, loop } from '../shared'
+import { PRIORITY, beingHandled, earsPerked, loop } from '../shared'
 import type { HuskyPose, MotionInput } from '../types'
 
 const TIMES = [0, 0.15, 0.3, 0.5, 0.7, 0.85, 1]
@@ -18,7 +18,7 @@ export class PlayBow extends HuskyAction {
 
   matches(i: MotionInput) {
     // stops to enjoy it while I'm touching it
-    return i.mood === 'inviting' && i.touch === null
+    return i.mood === 'inviting' && !beingHandled(i)
   }
 
   pose(): Partial<HuskyPose> {

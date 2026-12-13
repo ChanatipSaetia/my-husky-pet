@@ -6,6 +6,7 @@ import {
   zoneAt,
   type Gesture,
   type Look,
+  type Pointer,
   type TouchInfo,
   type Zone,
 } from '../components/husky'
@@ -81,6 +82,8 @@ export function useTouchGesture(callbacks: Callbacks) {
   const [touch, setTouchState] = useState<TouchInfo | null>(null)
   const [hovering, setHovering] = useState(false)
   const [look, setLook] = useState<Look>({ x: 0, y: 0 })
+  const [pointer, setPointerState] = useState<Pointer | null>(null)
+  const pointerZone = useRef<Zone | null>(null)
   /** changes on every new press, so tap reactions vary */
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1000))
 
@@ -128,6 +131,18 @@ export function useTouchGesture(callbacks: Callbacks) {
     startLongTimer(p)
   }
 
+  /** Where the pointer is now (null = left the husky). */
+  const setPointer = (svg: { x: number; y: number } | null) => {
+    if (!svg) {
+      pointerZone.current = null
+      setPointerState(null)
+      return
+    }
+    const zone = zoneAt(svg, pointerZone.current)
+    pointerZone.current = zone
+    setPointerState({ x: svg.x, y: svg.y, zone })
+  }
+
   const locate = (e: PointerEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect()
     const box = { x: e.clientX - rect.left, y: e.clientY - rect.top }
@@ -161,6 +176,7 @@ export function useTouchGesture(callbacks: Callbacks) {
     setTouch(null)
     setSeed((s) => s + 1)
     setLook(lookAt(svg))
+    setPointer(svg)
     timers.current.hold = window.setTimeout(() => {
       if (press.current === p && !p.moved) becomeHold(p)
     }, HOLD_MS)
@@ -201,10 +217,11 @@ export function useTouchGesture(callbacks: Callbacks) {
 
   const onPointerMove = (e: PointerEvent<HTMLElement>) => {
     const { box, svg, width } = locate(e)
-    setLook(lookAt(svg))
     let p = press.current
+    if (!p && e.pointerType !== 'mouse') return
+    setLook(lookAt(svg))
+    setPointer(svg)
     if (!p) {
-      if (e.pointerType !== 'mouse') return
       setHovering(true)
       p = startHover(box, svg)
     }
@@ -269,12 +286,16 @@ export function useTouchGesture(callbacks: Callbacks) {
       timers.current.end = window.setTimeout(() => setTouch(null), LINGER_MS)
     }
     if (!cancelled) cb.current.onRelease?.(box)
-    if (e.pointerType !== 'mouse') setLook({ x: 0, y: 0 })
+    if (e.pointerType !== 'mouse') {
+      setLook({ x: 0, y: 0 })
+      setPointer(null)
+    }
   }
 
   const onPointerLeave = (e: PointerEvent<HTMLElement>) => {
     if (e.pointerType !== 'mouse') return
     setHovering(false)
+    setPointer(null)
     if (press.current && !press.current.pressed) finish()
     if (!press.current) setLook({ x: 0, y: 0 })
   }
@@ -283,6 +304,7 @@ export function useTouchGesture(callbacks: Callbacks) {
     touch,
     hovering,
     look,
+    pointer,
     seed,
     handlers: {
       onPointerDown,

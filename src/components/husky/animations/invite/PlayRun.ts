@@ -1,5 +1,5 @@
 import type { Transition } from 'motion/react'
-import { PRIORITY } from '../shared'
+import { PRIORITY, beingHandled } from '../shared'
 import type { MotionInput } from '../types'
 import { HopRun, RUN_SECONDS } from './HopRun'
 
@@ -17,6 +17,6 @@ export class PlayRun extends HopRun {
   }
 
   override matches(i: MotionInput) {
-    return i.playing && i.mood !== 'breathing' && i.touch === null
+    return i.playing && i.mood !== 'breathing' && !beingHandled(i)
   }
 }

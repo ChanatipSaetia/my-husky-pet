@@ -71,6 +71,7 @@ Parts: `root` (whole husky), `body`, `head`, `earL`, `earR`, `tail`, `leg`, `pad
 | Touch, generic | Petting |
 | By gesture | Melt (slow stroke; deeper after 3 s), Nuzzle (hold), PlayfulWiggle (fast rub) |
 | By zone | HeadScratch (+ hind paw thump), ChinRub, BellyWiggle, PawShake, TailLook |
+| Paw follows my hand | PawReach: mouse or finger over either front leg lifts that paw (pads showing) and it follows the pointer up/down and a little sideways; pauses invitations |
 | Tap | Boop (nose: cross-eyed + sneeze, always), tap group: EarTwitch (head), HeadBob, HappyBlink |
 
 ### Input detection (`src/hooks/useTouchGesture.ts`, zones in `husky/zones.ts`)

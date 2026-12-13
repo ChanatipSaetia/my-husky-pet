@@ -1,7 +1,7 @@
 import type { Transition } from 'motion/react'
 import { playYip } from '../../../../audio/sound'
 import { HuskyAction } from '../HuskyAction'
-import { HAPPY_TAIL, PADS_HIDDEN, PRIORITY, earsBack } from '../shared'
+import { HAPPY_TAIL, PADS_HIDDEN, PRIORITY, beingHandled, earsBack } from '../shared'
 import type { HuskyPose, MotionInput } from '../types'
 
 /** One lap: out to the left, across to the right, back to the middle. */
@@ -117,7 +117,7 @@ export class HopRun extends HuskyAction {
 
   matches(i: MotionInput) {
     // stops to enjoy it while I'm touching it
-    return i.mood === 'inviting' && i.touch === null
+    return i.mood === 'inviting' && !beingHandled(i)
   }
 
   pose(): Partial<HuskyPose> {
@@ -134,6 +134,7 @@ export class HopRun extends HuskyAction {
       hind2: { animate: { y: HIND_B }, transition: lap },
       // set every part, so nothing from an invitation underneath shows through
       pads: PADS_HIDDEN,
+      pads2: PADS_HIDDEN,
       eyes: 'happy',
       look: { x: 0, y: 0 },
     }
