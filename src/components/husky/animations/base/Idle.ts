@@ -1,6 +1,6 @@
 import { HuskyAction } from '../HuskyAction'
-import { LEG_DOWN, PADS_HIDDEN, PRIORITY, calmTail } from '../shared'
-import type { EyeKind, MotionInput, MouthKind, PartMotion } from '../types'
+import { EAR_REST, LEG_DOWN, PADS_HIDDEN, PRIORITY, calmTail } from '../shared'
+import type { HuskyPose, MotionInput } from '../types'
 
 /**
  * The bottom layer: always active and sets every part, so the husky always
@@ -9,41 +9,31 @@ import type { EyeKind, MotionInput, MouthKind, PartMotion } from '../types'
 export class Idle extends HuskyAction {
   readonly id = 'idle'
   readonly priority = PRIORITY.idle
+  override readonly soft = true
 
   matches() {
     return true
   }
 
-  override body(): PartMotion {
-    // gentle natural breathing when not in a session
+  pose(i: MotionInput): HuskyPose {
     return {
-      animate: { scaleY: [1, 1.025, 1], scaleX: [1, 1.01, 1] },
-      transition: { duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
+      root: { animate: { x: 0, y: 0, rotate: 0 }, transition: { duration: 0.5, ease: 'easeOut' } },
+      // gentle natural breathing when not in a session
+      body: {
+        animate: { scaleY: [1, 1.025, 1], scaleX: [1, 1.01, 1] },
+        transition: { duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
+      },
+      head: { animate: { rotate: 0, x: 0, y: 0 }, transition: { duration: 0.6, ease: 'easeOut' } },
+      earL: EAR_REST,
+      earR: EAR_REST,
+      tail: calmTail(1.8),
+      leg: LEG_DOWN,
+      pads: PADS_HIDDEN,
+      hind: { animate: { y: 0 }, transition: { duration: 0.2 } },
+      eyes: 'open',
+      look: { x: 0, y: 0 },
+      // the mouth only opens while the husky is actually making a sound
+      mouth: i.speaking ?? 'smile',
     }
-  }
-
-  override head(): PartMotion {
-    return { animate: { rotate: 0, y: 0 }, transition: { duration: 0.6, ease: 'easeOut' } }
-  }
-
-  override tail(): PartMotion {
-    return calmTail(1.8)
-  }
-
-  override leg(): PartMotion {
-    return LEG_DOWN
-  }
-
-  override pads(): PartMotion {
-    return PADS_HIDDEN
-  }
-
-  override eyes(): EyeKind {
-    return 'open'
-  }
-
-  /** The mouth only opens while the husky is actually making a sound. */
-  override mouth(i: MotionInput): MouthKind {
-    return i.speaking ?? 'smile'
   }
 }

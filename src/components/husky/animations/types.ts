@@ -2,12 +2,30 @@ import type { Transition } from 'motion/react'
 import type { BreathPhase } from '../../../hooks/useBreathingSession'
 
 export type HuskyMood = 'idle' | 'inviting' | 'breathing' | 'celebrating' | 'resting'
-export type EyeKind = 'open' | 'happy' | 'calm'
-export type MouthKind = 'smile' | 'tongue' | 'awoo'
+export type EyeKind = 'open' | 'happy' | 'calm' | 'crossed' | 'squeeze'
+export type MouthKind = 'smile' | 'tongue' | 'awoo' | 'sneeze'
+
+/** Where on the husky I touch. */
+export type Zone = 'head' | 'nose' | 'chin' | 'chest' | 'paw' | 'tail' | 'body'
+/** How I touch it. */
+export type Gesture = 'tap' | 'hold' | 'stroke' | 'rub'
+
+export interface TouchInfo {
+  zone: Zone
+  gesture: Gesture
+  /** stroking/holding has gone on for a while (the husky melts more) */
+  long: boolean
+}
 
 export interface PartMotion {
   animate: Record<string, number | number[]>
   transition: Transition
+}
+
+/** A point relative to the husky's face, each axis -1..1. */
+export interface Look {
+  x: number
+  y: number
 }
 
 /** Everything the actions need to decide how to move. */
@@ -15,22 +33,40 @@ export interface MotionInput {
   mood: HuskyMood
   breathPhase: BreathPhase | null
   phaseDuration: number
-  petting: boolean
-  lookX: number
+  /** current touch (pressed, or a tap that is still playing); null = not touched */
+  touch: TouchInfo | null
+  /** a mouse is over the husky without pressing */
+  hovering: boolean
+  /** where the pointer is, relative to the face */
+  look: Look
   /** mouth shape while a sound is playing; null = mouth closed */
   speaking: MouthKind | null
+  /**
+   * Random seeds per action group. Changing a group's seed makes the
+   * registry pick another action from that group (e.g. a new invitation).
+   */
+  seeds: Record<string, number>
 }
 
-/** What each drawn part of the husky needs: a motion, or a shape for eyes/mouth. */
+/** What each drawn part of the husky needs. */
 export interface HuskyPose {
+  /** the whole husky (hops, wiggles) */
+  root: PartMotion
+  /** torso: what breathes */
   body: PartMotion
   head: PartMotion
+  earL: PartMotion
+  earR: PartMotion
   tail: PartMotion
-  /** the front leg that lifts (begging, celebrating) */
+  /** the front leg that lifts (begging, shaking hands) */
   leg: PartMotion
   /** paw pads on the lifted leg: visible only while it is up */
   pads: PartMotion
+  /** the right hind paw (thumps when scratched just right) */
+  hind: PartMotion
   eyes: EyeKind
+  /** where the pupils look */
+  look: Look
   mouth: MouthKind
 }
 

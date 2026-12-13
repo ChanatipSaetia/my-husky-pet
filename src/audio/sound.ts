@@ -36,7 +36,7 @@ export function audioReady() {
 // ---------- Husky voice ----------
 
 /** What the mouth should do while a sound plays. */
-export type VoiceMouth = 'awoo' | 'tongue'
+export type VoiceMouth = 'awoo' | 'tongue' | 'sneeze'
 type VoiceListener = (mouth: VoiceMouth, seconds: number) => void
 const voiceListeners = new Set<VoiceListener>()
 
@@ -164,30 +164,62 @@ export function playWhine() {
   if (played) speak('tongue', 0.75)
 }
 
-/** A contented huff: a short breathy puff through the nose. */
-export function playHuff() {
+interface PuffOptions {
+  seconds: number
+  /** bandpass centre at the start and the end (Hz) */
+  from: number
+  to: number
+  volume: number
+  /** how fast it swells in (seconds) */
+  attack?: number
+  delay?: number
+}
+
+/** A breathy puff of filtered noise (huffs, sighs, the "choo" of a sneeze). */
+function puff({ seconds, from, to, volume, attack = 0.04, delay = 0 }: PuffOptions) {
   // Sounds from a tap are scheduled even while the browser is still resuming audio.
   if (!ctx || !master) return
   const c = ctx
-  const t = c.currentTime + 0.02
-  const len = 0.45
-  const buf = c.createBuffer(1, Math.floor(c.sampleRate * len), c.sampleRate)
+  const t = c.currentTime + 0.02 + delay
+  const buf = c.createBuffer(1, Math.floor(c.sampleRate * seconds), c.sampleRate)
   const data = buf.getChannelData(0)
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
   const src = c.createBufferSource()
   src.buffer = buf
   const bp = c.createBiquadFilter()
   bp.type = 'bandpass'
-  bp.frequency.setValueAtTime(1400, t)
-  bp.frequency.linearRampToValueAtTime(700, t + len)
+  bp.frequency.setValueAtTime(from, t)
+  bp.frequency.linearRampToValueAtTime(to, t + seconds)
   bp.Q.value = 1.2
   const amp = c.createGain()
   amp.gain.setValueAtTime(0.0001, t)
-  amp.gain.exponentialRampToValueAtTime(0.35, t + 0.04)
-  amp.gain.exponentialRampToValueAtTime(0.0001, t + len)
+  amp.gain.exponentialRampToValueAtTime(volume, t + attack)
+  amp.gain.exponentialRampToValueAtTime(0.0001, t + seconds)
   src.connect(bp).connect(amp).connect(master)
   src.start(t)
-  src.stop(t + len)
+  src.stop(t + seconds)
+}
+
+/** A contented huff: a short breathy puff through the nose. */
+export function playHuff() {
+  puff({ seconds: 0.45, from: 1400, to: 700, volume: 0.35 })
+}
+
+/** A long, happy, contented sigh (being held or rubbed under the chin). */
+export function playSigh() {
+  puff({ seconds: 1.1, from: 900, to: 420, volume: 0.22, attack: 0.25 })
+}
+
+/** A tiny puppy sneeze after a boop on the nose: a little "ih" then "choo". */
+export function playSneeze() {
+  const played = voice({
+    pitch: [[0, 700], [0.14, 980]],
+    duration: 0.16,
+    formants: EE,
+    volume: 0.16,
+  })
+  puff({ seconds: 0.22, from: 2600, to: 1600, volume: 0.4, attack: 0.01, delay: 0.17 })
+  if (played) speak('sneeze', 0.45)
 }
 
 /** A random happy petting sound. */

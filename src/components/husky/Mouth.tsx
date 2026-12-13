@@ -35,6 +35,15 @@ export function Mouth({ kind }: { kind: MouthKind }) {
       />
     )
   }
+  if (kind === 'sneeze') {
+    // a tiny round "choo"
+    return (
+      <g>
+        {NOSE_LINE}
+        <ellipse cx="200" cy="191" rx="7" ry="6" fill={MOUTH_DARK} stroke={LINE} strokeWidth="2.4" />
+      </g>
+    )
+  }
   if (kind === 'tongue') {
     // happy open smile: wide top following the smile, rounded bottom, tongue showing
     return (

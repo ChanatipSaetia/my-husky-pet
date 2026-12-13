@@ -1,11 +1,11 @@
 import { motion } from 'motion/react'
-import type { EyeKind, MouthKind, PartMotion } from './animations'
+import type { EyeKind, Look, MouthKind, PartMotion } from './animations'
 import { Highlight, Shadow } from './Defs'
 import { Eyes } from './Eyes'
 import { Fluff } from './Fluff'
 import { Mouth } from './Mouth'
 import { COAT, EAR_INNER, NOSE, PINK, SHADE, WHITE, fillBox, outline } from './palette'
-import { both, spike } from './tufts'
+import { both, mirrorPath, spike } from './tufts'
 
 /** Big upright puppy ears set wide at the top corners (left ear; mirrored). */
 const EAR = 'M124 118 C114 80 122 40 144 12 C163 28 182 54 192 82 Z'
@@ -65,19 +65,20 @@ const MASK =
 /** White blaze up the middle of the forehead. */
 const BLAZE = 'M195 66 Q200 61 205 66 L211 104 Q207 116 200 121 Q193 116 189 104 Z'
 
-function Ears() {
+/** One ear (left ear's paths, or their mirror for the right), moving from its base. */
+function Ear({ side, motion: m }: { side: 'left' | 'right'; motion: PartMotion }) {
+  const paths = side === 'left' ? [EAR, EAR_FUR, EAR_IN] : [EAR, EAR_FUR, EAR_IN].map(mirrorPath)
   return (
-    <g>
-      {both([EAR]).map((d) => (
-        <path key={d} d={d} fill={COAT} {...outline} />
-      ))}
-      {both([EAR_FUR]).map((d) => (
-        <path key={d} d={d} fill={WHITE} />
-      ))}
-      {both([EAR_IN]).map((d) => (
-        <path key={d} d={d} fill={EAR_INNER} />
-      ))}
-    </g>
+    <motion.g
+      // pivot near the base of the ear, where it meets the head
+      style={{ ...fillBox, originX: side === 'left' ? 0.59 : 0.41, originY: 0.92 }}
+      animate={m.animate}
+      transition={m.transition}
+    >
+      <path d={paths[0]} fill={COAT} {...outline} />
+      <path d={paths[1]} fill={WHITE} />
+      <path d={paths[2]} fill={EAR_INNER} />
+    </motion.g>
   )
 }
 
@@ -107,14 +108,18 @@ function Muzzle({ blush }: { blush: boolean }) {
 
 interface HeadProps {
   motion: PartMotion
+  earL: PartMotion
+  earR: PartMotion
   eyes: EyeKind
+  look: Look
   mouth: MouthKind
 }
 
-export function Head({ motion: m, eyes, mouth }: HeadProps) {
+export function Head({ motion: m, earL, earR, eyes, look, mouth }: HeadProps) {
   return (
     <motion.g style={{ ...fillBox, originX: 0.5, originY: 0.85 }} animate={m.animate} transition={m.transition}>
-      <Ears />
+      <Ear side="left" motion={earL} />
+      <Ear side="right" motion={earR} />
       <Fluff paths={[SKULL, ...both(CHEEK_DARK), ...TOP_TUFT]} fill={COAT} />
       {/* soft light on the top of the head */}
       <Highlight d="M162 84 C182 72 218 72 238 84 C222 94 178 94 162 84 Z" opacity={0.2} />
@@ -136,7 +141,7 @@ export function Head({ motion: m, eyes, mouth }: HeadProps) {
         ))}
       </g>
       <Markings />
-      <Eyes kind={eyes} />
+      <Eyes kind={eyes} look={look} />
       <Muzzle blush={eyes === 'happy'} />
       <Mouth kind={mouth} />
     </motion.g>

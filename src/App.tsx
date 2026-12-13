@@ -1,8 +1,9 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   audioReady,
   playAwoo,
+  playHuff,
   playPetSound,
   playWoo,
   playYip,
@@ -13,13 +14,14 @@ import {
   stopMusic,
   unlockAudio,
 } from './audio/sound'
-import { Husky, type HuskyMood } from './components/husky'
+import { Husky, useHuskyActions, type HuskyMood } from './components/husky'
 import { SnowScene } from './components/SnowScene'
 import {
   PHASE_SECONDS,
   TOTAL_BREATHS,
   useBreathingSession,
 } from './hooks/useBreathingSession'
+import { useTouchGesture, type BoxPoint } from './hooks/useTouchGesture'
 
 type Stage = 'welcome' | 'breathing' | 'celebrating' | 'rested'
 
@@ -40,17 +42,17 @@ export default function App() {
   const [stage, setStage] = useState<Stage>('welcome')
   const [muted, setMutedState] = useState(() => localStorage.getItem(MUTE_KEY) === '1')
   const [music, setMusic] = useState(false) // off by default (spec)
-  const [petting, setPetting] = useState(false)
-  const [lookX, setLookX] = useState(0)
   const [hearts, setHearts] = useState<Heart[]>([])
   const [card, setCard] = useState<'hidden' | 'ask' | 'go'>('hidden')
   const [restInvite, setRestInvite] = useState(false)
   const [speaking, setSpeaking] = useState<VoiceMouth | null>(null)
 
+  /** rotates the invitation the husky uses */
+  const [inviteSeed, setInviteSeed] = useState(() => Math.floor(Math.random() * 1000))
+
   const greeted = useRef(false)
-  const pettingTimer = useRef<number | null>(null)
   const lastHeart = useRef(0)
-  const lastPoint = useRef<{ x: number; y: number } | null>(null)
+  const lastPoint = useRef<BoxPoint>({ x: 0, y: 0 })
   const heartId = useRef(0)
   const nextPetSound = useRef(0)
 
@@ -118,45 +120,43 @@ export default function App() {
     window.setTimeout(() => setHearts((h) => h.filter((p) => p.id !== id)), 1400)
   }
 
-  const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    // Mouse: hovering and moving counts as stroking. Touch/pen: only while pressed.
-    if (e.pointerType !== 'mouse' && e.buttons === 0) return
-    const rect = e.currentTarget.getBoundingClientRect()
-    const x = e.clientX - rect.left
-    const y = e.clientY - rect.top
-    const prev = lastPoint.current
-    lastPoint.current = { x, y }
-    if (!prev) return
-    const moved = Math.hypot(x - prev.x, y - prev.y)
-    if (moved < 2) return
+  const gesture = useTouchGesture({
+    onPress: (p) => {
+      unlockAudio()
+      lastPoint.current = p
+    },
+    onTap: (_zone, p) => spawnHeart(p.x, p.y),
+    onPetMove: (g, p) => {
+      lastPoint.current = p
+      const now = performance.now()
+      // happy whines, yips and huffs every couple of seconds while being petted;
+      // only soft huffs during the breathing session
+      if (now > nextPetSound.current) {
+        if (stage === 'breathing') playHuff()
+        else playPetSound()
+        nextPetSound.current = now + (g === 'rub' ? 1100 : 1800) + Math.random() * 1400
+      }
+      if (now - lastHeart.current > 280) {
+        lastHeart.current = now
+        spawnHeart(p.x, p.y)
+      }
+    },
+    onRelease: () => {
+      if (!greeted.current) {
+        greeted.current = true
+        playAwoo()
+      }
+      if (stage === 'welcome') beginBreathing()
+    },
+  })
+  const holding = gesture.touch?.gesture === 'hold'
 
-    setLookX(Math.max(-1, Math.min(1, (x / rect.width - 0.5) * 2)))
-    setPetting(true)
-    if (pettingTimer.current !== null) window.clearTimeout(pettingTimer.current)
-    pettingTimer.current = window.setTimeout(() => setPetting(false), 700)
-
-    const now = performance.now()
-    // happy whines, yips and huffs every couple of seconds while being petted
-    if (now > nextPetSound.current) {
-      playPetSound()
-      nextPetSound.current = now + 1600 + Math.random() * 1400
-    }
-    if (now - lastHeart.current > 280) {
-      lastHeart.current = now
-      spawnHeart(x, y)
-    }
-  }
-
-  const handlePointerUp = (e: PointerEvent<HTMLDivElement>) => {
-    unlockAudio()
-    if (!greeted.current) {
-      greeted.current = true
-      playAwoo()
-    }
-    const rect = e.currentTarget.getBoundingClientRect()
-    spawnHeart(e.clientX - rect.left, e.clientY - rect.top)
-    if (stage === 'welcome') beginBreathing()
-  }
+  // While I press and hold, hearts float up slowly from my hand.
+  useEffect(() => {
+    if (!holding) return
+    const t = window.setInterval(() => spawnHeart(lastPoint.current.x, lastPoint.current.y), 650)
+    return () => window.clearInterval(t)
+  }, [holding])
 
   const toggleMusic = () => {
     unlockAudio()
@@ -170,6 +170,13 @@ export default function App() {
   else if (stage === 'breathing') mood = 'breathing'
   else if (stage === 'celebrating') mood = 'celebrating'
   else mood = restInvite ? 'inviting' : 'resting'
+
+  // While inviting, it switches to another way of asking every so often.
+  useEffect(() => {
+    if (mood !== 'inviting') return
+    const t = window.setInterval(() => setInviteSeed((n) => n + 1), 9000)
+    return () => window.clearInterval(t)
+  }, [mood])
 
   // While begging, the husky now and then says a little "woo?" or yip.
   // (Only once sound is allowed, i.e. after the first tap.)
@@ -188,6 +195,17 @@ export default function App() {
   const phase = session.phase
   const phaseDuration = phase ? PHASE_SECONDS[phase] / SPEED : 1
   const inhaled = phase === 'in' || phase === 'hold'
+
+  const pose = useHuskyActions({
+    mood,
+    breathPhase: phase,
+    phaseDuration,
+    touch: gesture.touch,
+    hovering: gesture.hovering,
+    look: gesture.look,
+    speaking,
+    seeds: { tap: gesture.seed, invite: inviteSeed },
+  })
 
   return (
     <main className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden">
@@ -258,9 +276,7 @@ export default function App() {
         <div
           data-testid="husky"
           className="relative aspect-[432/408] w-[min(92vw,560px,calc((100vh-250px)*1.06))] cursor-pointer touch-none"
-          onPointerMove={handlePointerMove}
-          onPointerLeave={() => (lastPoint.current = null)}
-          onPointerUp={handlePointerUp}
+          {...gesture.handlers}
         >
           {/* breathing glow + ring: grows on "in", stays on "hold", shrinks on "out" */}
           <div className="pointer-events-none absolute left-1/2 top-[55%] aspect-square w-[95%] -translate-x-1/2 -translate-y-1/2">
@@ -294,14 +310,7 @@ export default function App() {
             />
           </div>
           <div className="absolute inset-0">
-            <Husky
-              mood={mood}
-              breathPhase={phase}
-              phaseDuration={phaseDuration}
-              petting={petting}
-              lookX={lookX}
-              speaking={speaking}
-            />
+            <Husky pose={pose} />
           </div>
 
           <AnimatePresence>

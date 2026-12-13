@@ -1,6 +1,6 @@
 # Plan — More husky actions (v1.1)
 
-> Status: **Draft for review**
+> Status: **Implemented** (2026-12-13)
 > Date: 2026-12-13
 
 ## Goal
@@ -40,25 +40,37 @@ src/components/husky/animations/
 
 ### `HuskyAction` (parent class)
 
-- `id`
-- `matches(ctx)`: when this action applies (mood, zone, gesture, in session or not)
-- `priority`: a more specific action wins (zone + gesture beats zone only beats gesture only)
-- `weight`: chance of being picked among matches with the same priority (gives the random variety)
-- `soft`: whether the action is calm enough to run during the breathing session
-- `duration` / `loop`
-- `sound?()`: optional voice to play when the action starts
-- One method per body part: `head()`, `body()`, `tail()`, `leg()`, `pads()`, `eyes()`, `mouth()`, `ears()`.
-  By default each one returns "keep the base pose", so a subclass only overrides the parts it moves.
+- `id`, `priority` (higher wins a part), `matches(i)`
+- `pose(i)`: returns only the parts the action moves (`Partial<HuskyPose>`); the rest are left to lower layers
+- `group` + `weight`: actions in a group compete; one is picked with a seeded **shuffle bag**
+  (each action `weight` times per round), so every variant gets its turn before any repeats
+- `soft`: allowed during the breathing session
+- `locks`: parts kept whatever the priority (Breathing locks `body` and `root`, so no touch breaks the rhythm)
+- `onStart(i)`: called once when the action becomes active (sounds); 4 s cooldown per action
+
+Parts: `root` (whole husky), `body`, `head`, `earL`, `earR`, `tail`, `leg`, `pads`, `hind`, `eyes`, `look`, `mouth`.
 
 ### Registry
 
-- Holds every action. Given the context (mood, zone, gesture, petting time), it returns
-  the action to play. It filters to soft actions during breathing and picks randomly by weight.
-- `Husky.tsx` asks the active action for each part's motion. It no longer calls the
-  `xxxMotion()` functions directly.
+- Starts from Idle's full pose, then each active action (low to high priority) overwrites the parts it sets,
+  then locked parts are applied.
+- Filters to soft actions during breathing; picks one action per group by the group's seed
+  (`seeds.tap` changes on every press, `seeds.invite` every 9 s while inviting).
 - **Adding a new action = one subclass + one line in the registry.**
 
-### Input detection (`useTouchGesture` hook)
+### Actions built
+
+| Layer | Actions |
+| --- | --- |
+| Moods | Idle, Resting, Breathing, Celebrating |
+| Invite (group) | PawLift, PlayBow, HeadTiltWoo, Bounce |
+| Hover | Notice (eyes + head follow the cursor, ears perk) |
+| Touch, generic | Petting |
+| By gesture | Melt (slow stroke; deeper after 3 s), Nuzzle (hold), PlayfulWiggle (fast rub) |
+| By zone | HeadScratch (+ hind paw thump), ChinRub, BellyWiggle, PawShake, TailLook |
+| Tap | Boop (nose: cross-eyed + sneeze, always), tap group: EarTwitch (head), HeadBob, HappyBlink |
+
+### Input detection (`src/hooks/useTouchGesture.ts`, zones in `husky/zones.ts`)
 
 - **Zone**: hit-test the pointer position against zone rectangles in SVG coordinates (head, chin, chest, front paws, tail).
 - **Gesture**:

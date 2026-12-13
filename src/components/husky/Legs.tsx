@@ -78,12 +78,12 @@ export function RaisedFrontLeg({
   )
 }
 
-/** Big back paw resting on the snow in front of a haunch. */
-export function HindPaw({ cx }: { cx: number }) {
+/** Big back paw resting on the snow in front of a haunch. Can thump. */
+export function HindPaw({ cx, motion: m }: { cx: number; motion?: PartMotion }) {
   return (
-    <g>
+    <motion.g animate={m?.animate} transition={m?.transition}>
       <ellipse cx={cx} cy="338" rx="25" ry="12" fill={WHITE} {...outline} />
       <Toes cx={cx} cy={337} spread={7} />
-    </g>
+    </motion.g>
   )
 }
