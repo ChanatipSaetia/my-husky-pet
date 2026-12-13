@@ -1,13 +1,4 @@
-import {
-  bodyMotion,
-  eyeKind,
-  headMotion,
-  mouthKind,
-  padsMotion,
-  raisedLegMotion,
-  tailMotion,
-  type MotionInput,
-} from './animations'
+import { resolvePose, type MotionInput } from './animations'
 import { Body } from './Body'
 import { Head } from './Head'
 import { Defs } from './Defs'
@@ -21,9 +12,10 @@ const HEAD_DROP = -32
 
 /**
  * The husky, put together from its parts (back to front).
- * How each part moves for a given mood lives in animations.ts.
+ * How each part moves comes from the actions in animations/ (see registry.ts).
  */
 export function Husky(props: HuskyProps) {
+  const pose = resolvePose(props)
   return (
     <svg
       viewBox="-16 -36 432 408"
@@ -36,15 +28,15 @@ export function Husky(props: HuskyProps) {
       <ellipse cx="200" cy="352" rx="170" ry="15" fill="#9fb1c8" opacity="0.5" filter="url(#husky-soft-sm)" />
 
       {/* tail first: its base tucks in behind the hip */}
-      <Tail motion={tailMotion(props)} />
-      <Body motion={bodyMotion(props)} />
+      <Tail motion={pose.tail} />
+      <Body motion={pose.body} />
       <HindPaw cx={118} />
       <HindPaw cx={282} />
       <FrontLeg cx={222} />
-      <RaisedFrontLeg cx={178} motion={raisedLegMotion(props)} pads={padsMotion(props)} />
+      <RaisedFrontLeg cx={178} motion={pose.leg} pads={pose.pads} />
       {/* head sits a little low, nestled into the ruff */}
       <g transform={`translate(0 ${HEAD_DROP})`}>
-        <Head motion={headMotion(props)} eyes={eyeKind(props)} mouth={mouthKind(props)} />
+        <Head motion={pose.head} eyes={pose.eyes} mouth={pose.mouth} />
       </g>
     </svg>
   )
