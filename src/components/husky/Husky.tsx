@@ -46,9 +46,11 @@ export function Husky({ pose }: HuskyProps) {
         {/* tail first: its base tucks in behind the hip */}
         <Tail motion={pose.tail} />
         <Body motion={pose.body} />
-        <HindPaw cx={118} />
+        <HindPaw cx={118} motion={pose.hind2} />
         <HindPaw cx={282} motion={pose.hind} />
-        <FrontLeg cx={222} />
+        <motion.g style={{ ...fillBox, originX: 0.5, originY: 0 }} animate={pose.leg2.animate} transition={pose.leg2.transition}>
+          <FrontLeg cx={222} />
+        </motion.g>
         <RaisedFrontLeg cx={178} motion={pose.leg} pads={pose.pads} />
         {/* head sits a little low, nestled into the ruff */}
         <g transform={`translate(0 ${HEAD_DROP})`}>

@@ -62,10 +62,17 @@ export const calmTail = (duration: number, swing = 3): PartMotion => ({
 
 export const spring: Transition = { type: 'spring', stiffness: 120, damping: 14 }
 
+/**
+ * How the body and all four legs settle back to sitting. They must share one
+ * timing: after a run, the legs un-stretch exactly as fast as the body drops,
+ * so the paws stay on the snow (different timings made a leg poke down).
+ */
+export const SETTLE: Transition = { duration: 0.6, ease: 'easeInOut' }
+
 /** Front leg down on the snow. */
 export const LEG_DOWN: PartMotion = {
   animate: { rotate: 0, scaleY: 1, y: 0 },
-  transition: { duration: 0.8, ease: 'easeInOut' },
+  transition: SETTLE,
 }
 
 /** Paw pads hidden (the paw is on the ground). */

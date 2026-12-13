@@ -62,10 +62,14 @@ export interface HuskyPose {
   tail: PartMotion
   /** the front leg that lifts (begging, shaking hands) */
   leg: PartMotion
+  /** the other front leg (steps when running) */
+  leg2: PartMotion
   /** paw pads on the lifted leg: visible only while it is up */
   pads: PartMotion
   /** the right hind paw (thumps when scratched just right) */
   hind: PartMotion
+  /** the left hind paw (steps when running) */
+  hind2: PartMotion
   eyes: EyeKind
   /** where the pupils look */
   look: Look

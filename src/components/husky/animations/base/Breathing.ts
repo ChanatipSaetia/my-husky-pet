@@ -1,5 +1,5 @@
 import { HuskyAction } from '../HuskyAction'
-import { PRIORITY, breathTransition, calmTail, isInhaled } from '../shared'
+import { PRIORITY, SETTLE, breathTransition, calmTail, isInhaled } from '../shared'
 import type { HuskyPose, MotionInput, PartName } from '../types'
 
 /**
@@ -19,7 +19,7 @@ export class Breathing extends HuskyAction {
   pose(i: MotionInput): Partial<HuskyPose> {
     const up = isInhaled(i.breathPhase)
     return {
-      root: { animate: { x: 0, y: 0, rotate: 0 }, transition: { duration: 0.5 } },
+      root: { animate: { x: 0, y: 0, rotate: 0 }, transition: SETTLE },
       body: { animate: { scaleY: up ? 1.08 : 1, scaleX: up ? 1.05 : 1 }, transition: breathTransition(i) },
       head: { animate: { rotate: 0, x: 0, y: up ? -14 : 0 }, transition: breathTransition(i) },
       tail: calmTail(3),

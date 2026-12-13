@@ -1,5 +1,5 @@
 import { HuskyAction } from '../HuskyAction'
-import { EAR_REST, LEG_DOWN, PADS_HIDDEN, PRIORITY, calmTail } from '../shared'
+import { EAR_REST, LEG_DOWN, PADS_HIDDEN, PRIORITY, SETTLE, calmTail } from '../shared'
 import type { HuskyPose, MotionInput } from '../types'
 
 /**
@@ -17,7 +17,7 @@ export class Idle extends HuskyAction {
 
   pose(i: MotionInput): HuskyPose {
     return {
-      root: { animate: { x: 0, y: 0, rotate: 0 }, transition: { duration: 0.5, ease: 'easeOut' } },
+      root: { animate: { x: 0, y: 0, rotate: 0 }, transition: SETTLE },
       // gentle natural breathing when not in a session
       body: {
         animate: { scaleY: [1, 1.025, 1], scaleX: [1, 1.01, 1] },
@@ -29,7 +29,9 @@ export class Idle extends HuskyAction {
       tail: calmTail(1.8),
       leg: LEG_DOWN,
       pads: PADS_HIDDEN,
-      hind: { animate: { y: 0 }, transition: { duration: 0.2 } },
+      leg2: { animate: { y: 0, scaleY: 1 }, transition: SETTLE },
+      hind: { animate: { y: 0 }, transition: SETTLE },
+      hind2: { animate: { y: 0 }, transition: SETTLE },
       eyes: 'open',
       look: { x: 0, y: 0 },
       // the mouth only opens while the husky is actually making a sound
